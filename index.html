@@ -98,6 +98,8 @@ body.locked { overflow: hidden; }
 .ch.horse { width: 46%; }
 .ch.goat { width: 42%; pointer-events: auto; cursor: pointer; }
 .ch.missing { display: none; }
+#chars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene.gl .ch { opacity: 0 !important; filter: none; }
 .orb { position: absolute; left: 0; top: 0; width: clamp(46px, 8%, 70px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
   background: radial-gradient(circle at 38% 32%, #fff8e1, var(--gold-2) 30%, var(--gold) 60%, rgba(226,182,92,0) 72%);
   box-shadow: 0 0 30px 10px rgba(247,223,164,.55), 0 0 70px 20px rgba(79,227,214,.25); display: grid; place-items: center; }
@@ -240,6 +242,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
       <canvas id="ecg" aria-hidden="true"></canvas>
       <div class="caption" id="caption"><b id="capYear">2026</b><span id="capName">Bính Ngọ</span></div>
       <img class="ch horse" id="horse" src="assets/ngua.webp" alt="Ngựa năm 2026" width="900" height="838">
+      <canvas id="chars" aria-hidden="true"></canvas>
       <img class="ch goat" id="goat" src="assets/de.webp" alt="Dê năm 2027" width="900" height="999">
       <div class="orb" id="orb" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M2 22h9l3-8 4 16 4-22 4 14h12" fill="none" stroke="#7a4f10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="year-burst gold-text" id="yearBurst">2027</div>
@@ -348,6 +351,8 @@ const lite = matchMedia("(max-width: 820px)").matches || (navigator.hardwareConc
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = e => e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
 const easeOut = e => 1 - Math.pow(1 - e, 3);
+// Chỉ để kiểm thử: ?freeze=1.2 dừng cảnh trao năm ở giây 1.2
+let FREEZE = null; try { const f = new URLSearchParams(location.search).get("freeze"); if (f !== null) FREEZE = parseFloat(f); } catch (e) {}
 
 /* Tên khách: ?to=Tên */
 let guest = CONFIG.defaultGuest;
@@ -471,28 +476,121 @@ const BG = await (async function () {
   } catch (e) { return null; }
 })();
 
+/* ===== Nhân vật cử động: uốn ảnh theo từng chân, đầu, đuôi (WebGL) =====
+   Toạ độ P = (u, v × cao/rộng), gốc ở góc dưới trái ảnh. Mỗi chân: khớp (vai/hông) → móng. */
+const RIGS = {
+  horse: { legs: [[.13, .298, .04, .158], [.27, .298, .29, .065], [.55, .298, .465, .028], [.70, .317, .81, .084]],
+           phase: [0, Math.PI, 0, Math.PI], head: [.33, .466], tail: [.73, .447] },
+  goat:  { legs: [[.27, .333, .21, .144], [.40, .333, .39, .033], [.65, .333, .64, .078], [.80, .333, .82, .078]],
+           phase: [0, Math.PI, Math.PI, 0], head: [.36, .60], tail: [.86, .577] }
+};
+const charState = { horse: null, goat: null };
+const CharGL = await (async function () {
+  try {
+    const THREE = await import("three");
+    const canvas = $("chars");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.5 : 2));
+    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 1, 0, -10, 10);
+    const vert = `
+      uniform float uT, uSpeed, uAmp, uWalk, uIdle, uAspect;
+      uniform vec4 uLegs[4]; uniform float uPhase[4]; uniform vec2 uHead, uTail;
+      varying vec2 vUv;
+      vec2 rot(vec2 p, vec2 c, float a) { p -= c; float s = sin(a), k = cos(a); return vec2(k * p.x - s * p.y, s * p.x + k * p.y) + c; }
+      void main() {
+        vUv = uv;
+        vec2 P = vec2(uv.x, uv.y * uAspect), Q = P;
+        float ph = uT * uSpeed;
+        for (int i = 0; i < 4; i++) {
+          vec2 a = uLegs[i].xy, b = uLegs[i].zw, ab = b - a;
+          float t = clamp(dot(P - a, ab) / dot(ab, ab), 0.0, 1.0);
+          float d = length(P - (a + ab * t));
+          float w = (1.0 - smoothstep(0.045, 0.085, d)) * smoothstep(-0.05, 0.2, t) * step(P.y, a.y + 0.03);
+          float s = sin(ph + uPhase[i]);
+          Q += (rot(P, a, uWalk * uAmp * s * w) - P);
+          Q.y += uWalk * w * t * max(0.0, cos(ph + uPhase[i])) * 0.035;   // nhấc móng khi bước lên
+        }
+        float wh = smoothstep(uHead.y - 0.08, uHead.y + 0.04, P.y) * smoothstep(uHead.x + 0.14, uHead.x - 0.02, P.x);
+        Q += (rot(P, uHead, wh * (uWalk * 0.07 * sin(ph * 2.0 + 0.6) + uIdle * 0.035 * sin(uT * 1.6))) - P);
+        float wt = smoothstep(uTail.x - 0.02, uTail.x + 0.08, P.x) * smoothstep(uTail.y - 0.25, uTail.y - 0.05, P.y);
+        Q += (rot(P, uTail, wt * (0.12 * sin(uT * (uWalk > 0.5 ? uSpeed : 2.4)) + uWalk * 0.1)) - P);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(Q.x - 0.5, Q.y, 0.0, 1.0);
+      }`;
+    const frag = `uniform sampler2D uMap; uniform float uOpacity; varying vec2 vUv;
+      void main() {
+        vec4 c = texture2D(uMap, vUv); if (c.a < 0.02) discard;
+        gl_FragColor = vec4(c.rgb, c.a * uOpacity);
+        #include <colorspace_fragment>
+        gl_FragColor.rgb *= gl_FragColor.a;
+      }`;
+    async function make(id) {
+      const img = $(id); await img.decode();
+      const tex = await new THREE.TextureLoader().loadAsync(img.currentSrc || img.src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const aspect = img.naturalHeight / img.naturalWidth, rig = RIGS[id];
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uMap: { value: tex }, uT: { value: 0 }, uSpeed: { value: 8 }, uAmp: { value: .4 }, uWalk: { value: 0 }, uIdle: { value: 1 }, uAspect: { value: aspect }, uOpacity: { value: 1 },
+          uLegs: { value: rig.legs.map(l => new THREE.Vector4(...l)) }, uPhase: { value: rig.phase }, uHead: { value: new THREE.Vector2(...rig.head) }, uTail: { value: new THREE.Vector2(...rig.tail) } },
+        vertexShader: vert, fragmentShader: frag, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 64, 64), mat); mesh.frustumCulled = false; scene.add(mesh);
+      // bóng dưới chân
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false }));
+      scene.add(sh);
+      return { mesh, mat, sh, walk: 0 };
+    }
+    const chars = {};
+    for (const id of ["horse", "goat"]) { try { chars[id] = await make(id); } catch (e) {} }
+    if (!Object.keys(chars).length) return null;
+    $("scene").classList.add("gl");
+    let W = 0, H = 0;
+    const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; if (!W) return; renderer.setSize(W, H, false); cam.right = W; cam.top = H; cam.updateProjectionMatrix(); };
+    new ResizeObserver(resize).observe(canvas); resize();
+    return {
+      render(t) {
+        for (const id in chars) {
+          const c = chars[id], s = charState[id], img = $(id); if (!s) { c.mesh.visible = c.sh.visible = false; continue; }
+          const w = img.offsetWidth; c.mesh.visible = c.sh.visible = s.op > .01;
+          c.walk += ((s.walk || 0) - c.walk) * .15;
+          const m = c.mat.uniforms; m.uT.value = t; m.uWalk.value = c.walk; m.uIdle.value = 1 - c.walk; m.uSpeed.value = s.speed || 8; m.uAmp.value = s.amp || .4; m.uOpacity.value = s.op;
+          const base = H * .10;
+          c.mesh.position.set(s.x / 100 * W, base + s.lift, 0); c.mesh.scale.set(w * (s.flip ? -1 : 1) * s.sc, w * s.sc, 1); c.mesh.rotation.z = -s.rot * Math.PI / 180;
+          c.sh.position.set(s.x / 100 * W, base + 4, -1); const k = 1 - Math.min(.5, s.lift / (H * .25)); c.sh.scale.set(w * .62 * k, w * .07 * k, 1); c.sh.material.opacity = .28 * s.op * k;
+        }
+        renderer.render(scene, cam);
+      }
+    };
+  } catch (e) { return null; }
+})();
+
 /* ===== Cảnh trao năm: Ngựa 2026 → Dê 2027 ===== */
 const Scene = (function () {
   const scene = $("scene"), horse = $("horse"), goat = $("goat"), orb = $("orb"), cap = $("caption"), yb = $("yearBurst"), replay = $("replay");
   let t0 = 0, playing = false, burstDone = false, swapped = false, kicked = false, jumpAt = -10;
   const W = () => scene.clientWidth, H = () => scene.clientHeight;
-  const place = (el, xPct, yLift, flip, rot = 0, sc = 1) => { el.style.transform = `translateX(calc(${xPct / 100 * W()}px - 50%)) translateY(${-yLift}px) scaleX(${flip ? -1 : 1}) rotate(${rot}deg) scale(${sc})`; };
+  const place = (el, xPct, yLift, flip, rot = 0, sc = 1, gait = {}) => {
+    el.style.transform = `translateX(calc(${xPct / 100 * W()}px - 50%)) translateY(${-yLift}px) scaleX(${flip ? -1 : 1}) rotate(${rot}deg) scale(${sc})`;
+    const prev = charState[el.id];
+    charState[el.id] = { x: xPct, lift: yLift, flip, rot, sc, op: prev ? prev.op : 1, ...gait };
+  };
+  const setOp = (el, v) => { el.style.opacity = v; if (charState[el.id]) charState[el.id].op = v; };
   function setCaption(y, n) { cap.style.opacity = 0; setTimeout(() => { $("capYear").textContent = y; $("capName").textContent = n; cap.style.opacity = 1; }, 300); }
   function play() {
     t0 = performance.now(); playing = true; burstDone = false; swapped = false; kicked = false;
-    yb.classList.remove("on"); replay.classList.remove("on"); orb.style.opacity = 1; horse.style.opacity = 1;
+    yb.classList.remove("on"); replay.classList.remove("on"); orb.style.opacity = 1; setOp(horse, 1);
     $("capYear").textContent = "2026"; $("capName").textContent = "Bính Ngọ"; cap.style.opacity = 1;
   }
   function frame(now) {
-    const T = reduce ? 99 : (now - t0) / 1000, h = H();
+    const T = FREEZE != null ? FREEZE : reduce ? 99 : (now - t0) / 1000, h = H();
     const seg = (a, b) => clamp((T - a) / (b - a), 0, 1);
     // Ngựa: quay sang phải đứng chờ → quay đầu → phi sang trái
     const hGallop = seg(3.4, 5.0), hFlip = seg(3.1, 3.4);
     const hx = 28 - easeOut(hGallop) * 70 * (hGallop > 0 ? 1 : 0) - (hGallop > 0 ? 0 : 0);
     const hBob = hGallop > 0 ? Math.abs(Math.sin(T * 11)) * h * .03 : Math.sin(T * 2.2) * h * .006;
     const flip = hFlip < .5; // nhìn sang phải (về phía Dê)
-    place(horse, hx, hBob, flip, hGallop > 0 ? -4 + Math.sin(T * 11) * 3 : 0, hFlip > 0 && hFlip < 1 ? Math.abs(1 - hFlip * 2) * .1 + .9 : 1);
-    horse.style.opacity = 1 - seg(4.4, 5.0);
+    const galloping = hGallop > 0 && hGallop < 1;
+    place(horse, hx, hBob, flip, galloping ? -3 + Math.sin(T * 11) * 4 : 0, hFlip > 0 && hFlip < 1 ? Math.abs(1 - hFlip * 2) * .1 + .9 : 1,
+      { walk: galloping ? 1 : .3, speed: galloping ? 11 : 5, amp: galloping ? .55 : .22 });
+    setOp(horse, 1 - seg(4.4, 5.0));
     // Dê: bước vào từ phải → ra giữa → nhảy mừng
     const gIn = easeOut(seg(0, 2.0)), gMid = ease(seg(4.0, 5.2));
     const gx = 118 - gIn * 46 - gMid * 20;
@@ -500,7 +598,7 @@ const Scene = (function () {
     let gLift = walking ? Math.abs(Math.sin(T * 8)) * h * .018 : Math.sin(T * 2) * h * .006;
     const jt = T - Math.max(5.3, jumpAt);
     if (jt > 0 && jt < .7) gLift += Math.sin(jt / .7 * Math.PI) * h * .12;
-    place(goat, gx, gLift, false, walking ? Math.sin(T * 8) * 1.5 : 0);
+    place(goat, gx, gLift, false, walking ? Math.sin(T * 8) * 1.2 : 0, 1, { walk: walking ? 1 : 0, speed: 8, amp: .38 });
     // Quả cầu: trong tay Ngựa → bay sang Dê → lên trên đầu Dê → nổ
     const ow = orb.offsetWidth;
     let ox, oy;
@@ -529,7 +627,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const r = $("scene").getBoundingClientRect(), visible = r.bottom > 0 && r.top < innerHeight;
   if (!visible || !$("scan").hidden) return;
-  ECG.step(); if (BG) BG.render(now / 1000); if (started) Scene.frame(now);
+  ECG.step(); if (BG) BG.render(now / 1000); if (started) Scene.frame(now); if (CharGL) CharGL.render(FREEZE != null ? FREEZE : now / 1000);
 }
 requestAnimationFrame(loop);
 
@@ -548,6 +646,7 @@ async function openInvite() {
 }
 document.body.classList.add("locked");
 $("env").addEventListener("click", openInvite);
+if (FREEZE != null) { document.body.classList.remove("locked"); $("main").classList.add("on"); $("cover").remove(); started = true; Scene.play(); }
 try { if (sessionStorage.getItem("yepScan") === "1") { sessionStorage.removeItem("yepScan"); openInvite(); $("scanBtn").classList.add("pulse"); $("scanHint").textContent = "Đã cấp quyền camera. Bấm Quét thiệp in để bắt đầu."; } } catch (e) {}
 
 /* ===== Quét thiệp in (MindAR) ===== */
