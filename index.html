@@ -100,10 +100,9 @@ body.locked { overflow: hidden; }
 .ch.missing { display: none; }
 #chars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .scene.gl .ch { opacity: 0 !important; filter: none; }
-.orb { position: absolute; left: 0; top: 0; width: clamp(46px, 8%, 70px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
-  background: radial-gradient(circle at 38% 32%, #fff8e1, var(--gold-2) 30%, var(--gold) 60%, rgba(226,182,92,0) 72%);
-  box-shadow: 0 0 30px 10px rgba(247,223,164,.55), 0 0 70px 20px rgba(79,227,214,.25); display: grid; place-items: center; }
-.orb svg { width: 60%; height: 60%; }
+.orb { position: absolute; left: 0; top: 0; width: clamp(48px, 9%, 78px); aspect-ratio: 64 / 58; transform: translate(-50%, -50%); pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(255,77,109,.85)) drop-shadow(0 0 26px rgba(255,140,165,.5)); }
+.orb svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .year-burst { position: absolute; left: 50%; top: 13%; transform: translate(-50%, -50%) scale(.6); opacity: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(44px, 9vw, 96px); line-height: 1; pointer-events: none; transition: opacity .6s, transform .9s cubic-bezier(.2,1.4,.4,1); }
 .year-burst.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .caption { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); display: flex; gap: 10px; align-items: baseline; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(6,26,51,.55); backdrop-filter: blur(6px); white-space: nowrap; transition: opacity .4s; }
@@ -240,7 +239,15 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
       <img class="ch horse" id="horse" src="assets/ngua.webp" alt="Ngựa năm 2026" width="900" height="838">
       <canvas id="chars" aria-hidden="true"></canvas>
       <img class="ch goat" id="goat" src="assets/de.webp" alt="Dê năm 2027" width="900" height="999">
-      <div class="orb" id="orb" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M2 22h9l3-8 4 16 4-22 4 14h12" fill="none" stroke="#7a4f10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="orb" id="orb" aria-hidden="true"><svg viewBox="0 0 64 58">
+        <defs>
+          <radialGradient id="heartFill" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb3c1"/><stop offset=".35" stop-color="#ff4d6d"/><stop offset="1" stop-color="#a4133c"/></radialGradient>
+          <linearGradient id="heartEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dfa4"/><stop offset="1" stop-color="#c8953f"/></linearGradient>
+        </defs>
+        <path d="M32 55C9 39 2 26 6 15 10 4 24 2 32 13 40 2 54 4 58 15 62 26 55 39 32 55Z" fill="url(#heartFill)" stroke="url(#heartEdge)" stroke-width="2.2"/>
+        <path d="M15 12c3-4 8-5 11-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M9 29h12l3-7 5 15 5-19 4 11h17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg></div>
       <div class="year-burst gold-text" id="yearBurst">2027</div>
       <button class="replay" id="replay" type="button">Xem lại</button>
     </div>
@@ -395,17 +402,32 @@ const FX = (function () {
     if (!running) { running = true; requestAnimationFrame(loop); }
   }
   function show(px, py) { burst(px, py, 110); setTimeout(() => burst(px - 120, py + 40, 70, .8), 220); setTimeout(() => burst(px + 130, py + 20, 70, .8), 420); }
+  // pháo hoa trái tim: tim đỏ hồng bay ra cùng hạt vàng
+  function hearts(px, py) {
+    if (reduce) return;
+    const HC = ["#ff4d6d", "#ff8fa3", "#ffb3c1", "#c9184a"];
+    for (let i = 0; i < 34; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4;
+      parts.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, decay: .009 + Math.random() * .008, r: 5 + Math.random() * 6, col: HC[i % HC.length], heart: true, rot: (Math.random() - .5) * .8 });
+    }
+    burst(px, py, 70, .9);
+    setTimeout(() => burst(px - 110, py + 30, 50, .7), 260); setTimeout(() => burst(px + 120, py + 10, 50, .7), 480);
+  }
   function loop() {
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight); x.globalCompositeOperation = "lighter";
     parts = parts.filter(p => p.life > 0);
     for (const p of parts) {
       p.vx *= .985; p.vy = p.vy * .985 + .06; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
-      x.globalAlpha = Math.max(0, p.life); x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, p.r * (0.6 + p.life * .6), 0, 7); x.fill();
+      x.globalAlpha = Math.max(0, p.life); x.fillStyle = p.col;
+      if (p.heart) {
+        const s = p.r * (0.7 + p.life * .4) / 16; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.scale(s, s);
+        x.beginPath(); x.moveTo(0, 14); x.bezierCurveTo(-22, -2, -14, -20, 0, -8); x.bezierCurveTo(14, -20, 22, -2, 0, 14); x.fill(); x.restore();
+      } else { x.beginPath(); x.arc(p.x, p.y, p.r * (0.6 + p.life * .6), 0, 7); x.fill(); }
     }
     x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
     if (parts.length) requestAnimationFrame(loop); else { running = false; x.clearRect(0, 0, innerWidth, innerHeight); }
   }
-  return { burst, show };
+  return { burst, show, hearts };
 })();
 
 /* ===== Điện tim chạy ngang sân khấu ===== */
@@ -438,20 +460,26 @@ const BG = await (async function () {
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.5 : 2));
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .1, 100); camera.position.set(0, 0, 12);
     scene.add(new THREE.AmbientLight(0xffffff, .6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, 5, 6); scene.add(dl);
+    /* Chuỗi ADN nằm ngang phía sau sân khấu, xoay quanh trục dọc của chính nó */
     const helix = new THREE.Group(); scene.add(helix);
-    const N = lite ? 36 : 54, sphere = new THREE.SphereGeometry(.13, 16, 12);
+    const MAXN = 120, sphere = new THREE.SphereGeometry(.11, 14, 10);
     const mA = new THREE.MeshStandardMaterial({ color: 0x4fe3d6, emissive: 0x0c5a57, roughness: .3 }), mB = new THREE.MeshStandardMaterial({ color: 0x9ccaff, emissive: 0x1d4c86, roughness: .3 });
-    const rodM = new THREE.MeshStandardMaterial({ color: 0xe2b65c, emissive: 0x4a3510, roughness: .4, transparent: true, opacity: .75 });
-    const A = new THREE.InstancedMesh(sphere, mA, N), B = new THREE.InstancedMesh(sphere, mB, N), rods = new THREE.InstancedMesh(new THREE.CylinderGeometry(.03, .03, 1, 6), rodM, N);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-    for (let i = 0; i < N; i++) {
-      const t = i * .42, y = (i - N / 2) * .26, r = 1.15;
-      const pa = new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r), pb = new THREE.Vector3(-Math.cos(t) * r, y, -Math.sin(t) * r);
-      A.setMatrixAt(i, m.makeTranslation(pa.x, pa.y, pa.z)); B.setMatrixAt(i, m.makeTranslation(pb.x, pb.y, pb.z));
-      const mid = pa.clone().add(pb).multiplyScalar(.5), dir = pb.clone().sub(pa); q.setFromUnitVectors(up, dir.clone().normalize());
-      m.compose(mid, q, new THREE.Vector3(1, dir.length(), 1)); rods.setMatrixAt(i, m);
+    const rodM = new THREE.MeshStandardMaterial({ color: 0xe2b65c, emissive: 0x4a3510, roughness: .4, transparent: true, opacity: .7 });
+    const A = new THREE.InstancedMesh(sphere, mA, MAXN), B = new THREE.InstancedMesh(sphere, mB, MAXN), rods = new THREE.InstancedMesh(new THREE.CylinderGeometry(.025, .025, 1, 6), rodM, MAXN);
+    helix.add(A, B, rods);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), DZ = -5;
+    function buildHelix(len) {
+      const step = .3, N = Math.min(MAXN, Math.ceil(len / step)), r = .62;
+      for (let i = 0; i < N; i++) {
+        const t = i * .5, x = (i - (N - 1) / 2) * step;
+        const pa = new THREE.Vector3(x, Math.cos(t) * r, Math.sin(t) * r), pb = new THREE.Vector3(x, -Math.cos(t) * r, -Math.sin(t) * r);
+        A.setMatrixAt(i, m.makeTranslation(pa.x, pa.y, pa.z)); B.setMatrixAt(i, m.makeTranslation(pb.x, pb.y, pb.z));
+        const mid = pa.clone().add(pb).multiplyScalar(.5), dir = pb.clone().sub(pa); q.setFromUnitVectors(up, dir.clone().normalize());
+        m.compose(mid, q, new THREE.Vector3(1, dir.length(), 1)); rods.setMatrixAt(i, m);
+      }
+      A.count = B.count = rods.count = N;
+      A.instanceMatrix.needsUpdate = B.instanceMatrix.needsUpdate = rods.instanceMatrix.needsUpdate = true;
     }
-    helix.add(A, B, rods); helix.rotation.z = .5;
     // dấu chữ thập y tế
     const pc = document.createElement("canvas"); pc.width = pc.height = 64; const px = pc.getContext("2d");
     px.fillStyle = "#fff"; px.fillRect(24, 8, 16, 48); px.fillRect(8, 24, 48, 16);
@@ -462,10 +490,15 @@ const BG = await (async function () {
       s.userData.v = .004 + Math.random() * .008; scene.add(s); crosses.push(s);
     }
     const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-      const ar = w / h; helix.position.set(ar > 1.2 ? 3.4 : 2.6, .6, -5); helix.scale.setScalar(ar > 1.2 ? 1 : .75); };
+      // khung nhìn ở độ sâu của chuỗi ADN
+      const vh = 2 * (camera.position.z - DZ) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), vw = vh * camera.aspect;
+      const sc = clamp(vh / 12, .6, 1);
+      buildHelix(vw * 1.08 / sc);
+      // nằm ở khoảng 30% từ trên xuống: trên đầu hai con vật, dưới nhãn năm
+      helix.position.set(0, vh * (.5 - .32), DZ); helix.scale.setScalar(sc); };
     new ResizeObserver(resize).observe(canvas); resize();
     return { render(t) {
-      helix.rotation.y = t * .35;
+      helix.rotation.x = t * .5;
       crosses.forEach(s => { s.position.y += s.userData.v; s.material.rotation += .003; if (s.position.y > 5) s.position.y = -5; });
       renderer.render(scene, camera);
     } };
@@ -618,13 +651,20 @@ const Scene = (function () {
     if (T < 2.0) { ox = hornX; oy = hornY + Math.sin(T * 3) * 4; }
     else if (T < 3.2) { const k = ease(seg(2.0, 3.2)); ox = hornX + (goatFront - hornX) * k; oy = hornY + (goatY - hornY) * k - Math.sin(k * Math.PI) * h * .2; }
     else if (T < 4.0) { ox = goatFront; oy = goatY + Math.sin(T * 3) * 4; }
-    else { const k = ease(seg(4.0, 5.2)); ox = goatFront + (gx - goatFront) * k; oy = goatY + (topY - goatY) * k; }
-    orb.style.transform = `translate(calc(${ox / 100 * W()}px - 50%), calc(${oy}px - 50%)) scale(${1 + Math.sin(T * 5) * .05})`;
+    else {
+      // bay lên trước mặt dê rồi mới vào trên đỉnh đầu (đầu dê lệch về bên trái ảnh)
+      const k = seg(4.0, 5.2), headX = gx - gw * .15;
+      ox = goatFront - gw * .08 * Math.sin(k * Math.PI) + (headX - goatFront) * Math.pow(k, 3);
+      oy = goatY + (topY - goatY) * easeOut(k);
+    }
+    // nhịp tim "thình thịch": hai nhịp gần nhau mỗi 0,9 giây
+    const bp = (T % .9) / .9, beat = Math.exp(-Math.pow((bp - .06) / .045, 2)) * .17 + Math.exp(-Math.pow((bp - .24) / .055, 2)) * .1;
+    orb.style.transform = `translate(calc(${ox / 100 * W()}px - 50%), calc(${oy}px - 50%)) scale(${1 + beat})`;
     if (!kicked && T > 2.5) { kicked = true; ECG.kick(1.2); }
     if (!swapped && T > 3.3) { swapped = true; setCaption("2027", "Đinh Mùi"); }
     if (!burstDone && T > 5.25) {
       burstDone = true; orb.style.opacity = 0; ECG.kick(1.6);
-      const r = scene.getBoundingClientRect(); FX.show(r.left + ox / 100 * W(), r.top + oy);
+      const r = scene.getBoundingClientRect(); FX.hearts(r.left + ox / 100 * W(), r.top + oy);
       yb.classList.add("on"); cap.style.opacity = 0; setTimeout(() => replay.classList.add("on"), 900);
     }
   }
