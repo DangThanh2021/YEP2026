@@ -180,9 +180,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
 /* ===== Màn hình nhỏ ===== */
 @media (max-width: 1023px) {
   .hero { grid-template-columns: 1fr; padding-top: 8px; gap: 8px; }
-  .scene { height: clamp(300px, 82vw, 540px); }
-  .ch.horse { width: 58%; }
-  .ch.goat { width: 52%; }
+  .scene { height: clamp(280px, 84vw, 520px); }
   #bg3d { opacity: .5; }
   .hero-text { justify-items: center; text-align: center; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .when { margin-inline: auto; }
@@ -199,8 +197,6 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
 @media (max-height: 520px) and (orientation: landscape) {
   .hero { grid-template-columns: 1.2fr 1fr; padding-block: 8px 24px; }
   .scene { height: 88svh; }
-  .ch.horse { width: 44%; }
-  .ch.goat { width: 40%; }
   .hero-text { justify-items: start; text-align: left; }
   .when { margin-inline: 0; }
   .cover-title { display: none; }
@@ -567,13 +563,26 @@ const Scene = (function () {
   const scene = $("scene"), horse = $("horse"), goat = $("goat"), orb = $("orb"), cap = $("caption"), yb = $("yearBurst"), replay = $("replay");
   let t0 = 0, playing = false, burstDone = false, swapped = false, kicked = false, jumpAt = -10;
   const W = () => scene.clientWidth, H = () => scene.clientHeight;
+  /* Cỡ con vật: giới hạn theo bề rộng (đủ chỗ đứng cạnh nhau) và theo chiều cao (chừa chỗ nhãn năm phía trên) */
+  const SIZE = { horse: [.40, 838 / 900], goat: [.36, 999 / 900] };
+  function sizeChars() {
+    const w = W(), h = H(); if (!w || !h) return;
+    const maxH = h * (w < 640 ? .52 : .6);
+    for (const id in SIZE) {
+      const im = $(id), [k, a0] = SIZE[id], a = im.naturalWidth ? im.naturalHeight / im.naturalWidth : a0;
+      im.style.width = Math.round(Math.min(k * w, maxH / a)) + "px";
+    }
+  }
+  new ResizeObserver(sizeChars).observe(scene);
+  ["horse", "goat"].forEach(id => $(id).addEventListener("load", sizeChars));
+  sizeChars();
   const place = (el, xPct, yLift, flip, rot = 0, sc = 1, gait = {}) => {
     el.style.transform = `translateX(calc(${xPct / 100 * W()}px - 50%)) translateY(${-yLift}px) scaleX(${flip ? -1 : 1}) rotate(${rot}deg) scale(${sc})`;
     const prev = charState[el.id];
     charState[el.id] = { x: xPct, lift: yLift, flip, rot, sc, op: prev ? prev.op : 1, ...gait };
   };
   const setOp = (el, v) => { el.style.opacity = v; if (charState[el.id]) charState[el.id].op = v; };
-  function setCaption(y, n) { cap.style.opacity = 0; setTimeout(() => { $("capYear").textContent = y; $("capName").textContent = n; cap.style.opacity = 1; }, 300); }
+  function setCaption(y, n) { cap.style.opacity = 0; setTimeout(() => { $("capYear").textContent = y; $("capName").textContent = n; if (!burstDone) cap.style.opacity = 1; }, 300); }
   function play() {
     t0 = performance.now(); playing = true; burstDone = false; swapped = false; kicked = false;
     yb.classList.remove("on"); replay.classList.remove("on"); orb.style.opacity = 1; setOp(horse, 1);
@@ -600,13 +609,16 @@ const Scene = (function () {
     if (jt > 0 && jt < .7) gLift += Math.sin(jt / .7 * Math.PI) * h * .12;
     place(goat, gx, gLift, false, walking ? Math.sin(T * 8) * 1.2 : 0, 1, { walk: walking ? 1 : 0, speed: 8, amp: .38 });
     // Quả cầu: trong tay Ngựa → bay sang Dê → lên trên đầu Dê → nổ
-    const ow = orb.offsetWidth;
+    // vị trí quả cầu theo cỡ thật của con vật
     let ox, oy;
-    const hornX = hx + 14, goatFront = gx - 13;
-    if (T < 2.0) { ox = hornX; oy = h * .42 + Math.sin(T * 3) * 4; }
-    else if (T < 3.2) { const k = ease(seg(2.0, 3.2)); ox = hornX + (goatFront - hornX) * k; oy = h * .42 - Math.sin(k * Math.PI) * h * .22; }
-    else if (T < 4.0) { ox = goatFront; oy = h * .42 + Math.sin(T * 3) * 4; }
-    else { const k = ease(seg(4.0, 5.2)); ox = goatFront + (gx - goatFront) * k; oy = h * (.42 - .26 * k); }
+    const w = W(), ground = h * .9, hw = horse.offsetWidth / w * 100, hh = horse.offsetHeight, gw = goat.offsetWidth / w * 100, gh = goat.offsetHeight;
+    const hornX = hx + hw * .42, hornY = ground - hh * .62;          // ngang miệng ngựa
+    const goatFront = gx - gw * .46, goatY = ground - gh * .55;       // trước ngực dê
+    const topY = Math.max(orb.offsetHeight * .7, ground - gh - orb.offsetHeight * .7);  // trên đầu dê
+    if (T < 2.0) { ox = hornX; oy = hornY + Math.sin(T * 3) * 4; }
+    else if (T < 3.2) { const k = ease(seg(2.0, 3.2)); ox = hornX + (goatFront - hornX) * k; oy = hornY + (goatY - hornY) * k - Math.sin(k * Math.PI) * h * .2; }
+    else if (T < 4.0) { ox = goatFront; oy = goatY + Math.sin(T * 3) * 4; }
+    else { const k = ease(seg(4.0, 5.2)); ox = goatFront + (gx - goatFront) * k; oy = goatY + (topY - goatY) * k; }
     orb.style.transform = `translate(calc(${ox / 100 * W()}px - 50%), calc(${oy}px - 50%)) scale(${1 + Math.sin(T * 5) * .05})`;
     if (!kicked && T > 2.5) { kicked = true; ECG.kick(1.2); }
     if (!swapped && T > 3.3) { swapped = true; setCaption("2027", "Đinh Mùi"); }
