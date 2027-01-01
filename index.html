@@ -47,7 +47,7 @@ body.locked { overflow: hidden; }
 
 /* ===== Phong bì ===== */
 .cover { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow: hidden;
-  background: linear-gradient(rgba(6,26,51,.15), rgba(6,26,51,.15)), url(assets/bg-gala.webp) center / cover, var(--night); transition: opacity .8s ease, visibility .8s; }
+  background: linear-gradient(rgba(6,26,51,.15), rgba(6,26,51,.15)), url(assets/bg-nen.webp) center / cover, var(--night); transition: opacity .8s ease, visibility .8s; }
 .cover::before { content: ""; position: absolute; inset: -10%; pointer-events: none; opacity: .7;
   background-image: radial-gradient(1.6px 1.6px at 12% 22%, #f7dfa4, transparent), radial-gradient(1.2px 1.2px at 78% 14%, #fff, transparent), radial-gradient(1.8px 1.8px at 64% 78%, #f7dfa4, transparent),
     radial-gradient(1.2px 1.2px at 30% 70%, #9ccaff, transparent), radial-gradient(1.4px 1.4px at 88% 52%, #f7dfa4, transparent), radial-gradient(1px 1px at 46% 36%, #fff, transparent),
@@ -71,7 +71,7 @@ body.locked { overflow: hidden; }
 .env > * { position: absolute; display: block; }
 .env-back { inset: 0; border-radius: 8px; background: linear-gradient(170deg, #163d78, #0a2450); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(226,182,92,.4); }
 .env-ribbon { inset: -14%; width: 128%; height: 128%; z-index: -1; pointer-events: none; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
-.env-bow { right: -11%; top: 14%; width: 24%; height: auto; aspect-ratio: .6; z-index: 7; overflow: visible; pointer-events: none; filter: drop-shadow(0 5px 6px rgba(0,0,0,.35)); transition: opacity .4s; }
+.env-bow { right: -13%; top: 6%; width: 27%; height: auto; aspect-ratio: 332 / 422; z-index: 7; overflow: visible; pointer-events: none; filter: drop-shadow(0 5px 6px rgba(0,0,0,.35)); transition: opacity .4s; }
 .env-orn { width: 6%; aspect-ratio: 1; z-index: 4; color: #a9843f; opacity: .8; pointer-events: none; }
 .env-orn.l { left: 2.4%; bottom: 3.6%; } .env-orn.r { right: 2.4%; bottom: 3.6%; transform: scaleX(-1); }
 .cover.s3 .env-bow { opacity: 0; }
@@ -138,7 +138,7 @@ body.locked { overflow: hidden; }
 .main { opacity: 0; transition: opacity .9s ease .1s; }
 .main.on { opacity: 1; }
 .gold-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.gold-glow::before { content: ""; position: absolute; inset: 0; background: url(assets/bg-gala.webp) center / cover; opacity: .45; }
+.gold-glow::before { content: ""; position: absolute; inset: 0; background: url(assets/bg-nen.webp) center / cover; opacity: .45; }
 .gold-glow i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(247,223,164,.35), rgba(226,182,92,.08) 55%, transparent 70%); animation: bokeh 14s ease-in-out infinite alternate; }
 @keyframes bokeh { to { transform: translate(18px, -26px) scale(1.12); opacity: .6; } }
 .deco { position: fixed; width: clamp(60px, 9vw, 150px); height: clamp(60px, 9vw, 150px); z-index: -1; pointer-events: none; color: rgba(226,182,92,.7); }
@@ -179,9 +179,13 @@ body.locked { overflow: hidden; }
 .caption { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); display: flex; gap: 10px; align-items: baseline; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(6,26,51,.55); backdrop-filter: blur(6px); white-space: nowrap; transition: opacity .4s; }
 .caption b { font-family: var(--f-display); font-size: 18px; color: var(--gold-2); }
 .caption span { font-size: 13px; color: var(--muted); }
-.replay { position: absolute; right: 12px; bottom: 12px; font: 500 13px var(--f-body); color: var(--ice); background: rgba(6,26,51,.6); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; opacity: 0; transition: opacity .4s; }
+.replay { position: relative; margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--f-body); color: #fbf6ea; background: rgba(6,26,51,.55); border: 1.5px solid rgba(231,199,122,.9); border-radius: 999px; padding: 9px 22px; cursor: pointer; opacity: 0; transition: opacity .4s, box-shadow .3s;
+  box-shadow: 0 0 0 3px rgba(226,182,92,.12), 0 0 22px rgba(226,182,92,.35), inset 0 0 12px rgba(226,182,92,.15); }
+.replay svg { width: 10px; height: 12px; color: var(--gold-2); }
+.flourish { position: absolute; width: 34%; color: rgba(226,182,92,.42); pointer-events: none; z-index: 0; filter: drop-shadow(0 0 6px rgba(226,182,92,.35)); }
+.flourish.f1 { left: 6%; bottom: 14%; } .flourish.f2 { right: 8%; top: 8%; transform: scale(-1, 1) rotate(180deg); }
 .replay.on { opacity: 1; }
-.replay:hover { border-color: var(--gold); }
+.replay:hover { box-shadow: 0 0 0 3px rgba(226,182,92,.2), 0 0 30px rgba(226,182,92,.55), inset 0 0 12px rgba(226,182,92,.2); }
 .replay { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
   background-image: linear-gradient(90deg, rgba(226,182,92,.45) calc(var(--p, 0) * 100%), transparent 0); }
 
@@ -196,19 +200,27 @@ body.locked { overflow: hidden; }
 .game-msg span { font-size: 13.5px; color: var(--muted); }
 .game-exit { position: absolute; right: 12px; top: 12px; z-index: 4; font: 500 13px var(--f-body); color: var(--ice); background: rgba(6,26,51,.7); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 
-.hero-text { display: grid; gap: 6px; justify-items: start; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.brand { margin: 0 0 6px; font-family: var(--f-display); font-size: 17px; color: var(--gold); }
-.kicker { margin: 0; font-size: 15px; color: var(--muted); }
-.guest { margin: 0 0 8px; font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: clamp(28px, 4vw, 42px); line-height: 1.2; color: var(--ice); }
-h1 { margin: 6px 0 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 6.4vw, 80px); line-height: 1; letter-spacing: -.01em; text-wrap: balance; }
-h1 em { display: block; font-style: normal; }
-.theme { margin: 10px 0 18px; font-family: var(--f-display); font-style: italic; font-size: clamp(18px, 2.2vw, 22px); color: var(--sky); }
-.when { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 14px; width: 100%; max-width: 460px; }
+.hero-text { display: grid; gap: 6px; justify-items: center; text-align: center; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { margin: 0 0 4px; font-family: var(--f-display); font-weight: 600; font-size: clamp(20px, 2vw, 26px); background: linear-gradient(100deg, #c9953f, #f7e2a8 50%, #c9953f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kicker { margin: 0; font-size: 16px; color: #e8eef8; }
+.guest { margin: 0 0 4px; font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: clamp(30px, 4vw, 46px); line-height: 1.25; background: linear-gradient(100deg, #c9953f, #fbe9b8 50%, #d2a550); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(226,182,92,.25)); }
+h1 { margin: 8px 0 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 6vw, 78px); line-height: 1.02; letter-spacing: -.005em; text-wrap: balance; color: #fbf6ea; text-shadow: 0 0 18px rgba(247,223,164,.35), 0 2px 0 rgba(120,85,30,.35); }
+h1 em { display: block; font-style: normal; font-size: 1.12em; }
+.glitter { background-image: radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 60% 70%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 80% 20%, #fff8dd 50%, transparent 51%), radial-gradient(1px 1px at 40% 85%, #fff 50%, transparent 51%), linear-gradient(100deg, #a8762a, #e7c77a 30%, #fff0c4 50%, #d9ad58 70%, #a8762a);
+  background-size: 9px 9px, 13px 11px, 17px 15px, 11px 13px, 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 12px rgba(247,210,130,.45)) drop-shadow(0 2px 1px rgba(90,60,15,.5)); }
+.theme { margin: 8px 0 6px; font-family: var(--f-display); font-style: italic; font-size: clamp(19px, 2.2vw, 24px); color: #e9c97f; }
+.rule-diamond { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.rule-diamond i { width: min(120px, 28vw); height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); } .rule-diamond i:last-child { transform: scaleX(-1); }
+.rule-diamond b { width: 7px; height: 7px; border: 1px solid var(--gold); transform: rotate(45deg); }
+.when { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0; padding-block: 6px 14px; width: 100%; max-width: 480px; }
 .when > div { display: grid; justify-items: center; text-align: center; padding-inline: 14px; }
-.when > div + div { border-left: 1px solid var(--line); }
-.when b { font-family: var(--f-display); font-weight: 600; font-size: 20px; color: var(--ice); line-height: 1.2; }
-.when .day b { font-size: 44px; color: var(--gold-2); }
-.when span { font-size: 13px; color: var(--muted); }
+.when > div + div { border-left: 1px solid rgba(226,182,92,.45); }
+.when b { font-family: var(--f-display); font-weight: 600; font-size: 21px; color: #fbf6ea; line-height: 1.2; }
+.when .day b { font-size: 44px; background: linear-gradient(100deg, #c9953f, #fbe9b8 50%, #d2a550); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.when span { font-size: 13.5px; color: #c9d6ea; }
+.when .venue { max-width: 240px; }
+.when .venue a { font-size: 13px; line-height: 1.35; color: #c9d6ea; text-decoration: underline; text-decoration-color: rgba(226,182,92,.5); text-underline-offset: 3px; }
+.when .venue a:hover { color: var(--gold-2); }
 
 /* ===== Các mục ===== */
 section { padding-block: clamp(48px, 7vw, 80px); border-top: 1px solid rgba(156,202,255,.1); }
@@ -320,12 +332,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
     <span class="cover-rule" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z" fill="currentColor"/></svg><i></i></span>
     <p class="cover-title gold-text">Thiệp mời Year End Party</p>
     <button class="env" id="env" type="button" aria-label="Mở thiệp mời">
-      <svg class="env-ribbon" viewBox="0 0 192 128" aria-hidden="true">
-        <defs><linearGradient id="rbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8762a"/><stop offset=".3" stop-color="#f7dfa4"/><stop offset=".55" stop-color="#c9973f"/><stop offset=".8" stop-color="#fbe9b8"/><stop offset="1" stop-color="#a8762a"/></linearGradient></defs>
-        <path d="M36 94 C20 96, 10 104, 14 112 C18 121, 32 118, 28 110 C24 102, 10 106, 2 124" fill="none" stroke="url(#rbG)" stroke-width="5" stroke-linecap="butt"/>
-        <path d="M36 94 C20 96, 10 104, 14 112 C18 121, 32 118, 28 110" fill="none" stroke="#fff3cf" stroke-width=".6" opacity=".7"/>
-      </svg>
-      <span class="env-back"></span>
+            <span class="env-back"></span>
       <span class="env-card"><img class="ec-art" src="assets/card-front.webp" alt="" width="1344" height="756"></span>
       <svg class="env-pocket" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -345,18 +352,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
       </svg>
       <svg class="env-orn l" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 36V14c0-6 4-10 10-10M4 24c4 0 7-3 7-7s-3-5-5-3 0 5 2 4M14 4c0 4 3 7 7 7s5-3 3-5-5 0-4 2" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><circle cx="4" cy="36" r="1.3" fill="currentColor"/></svg>
       <svg class="env-orn r" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 36V14c0-6 4-10 10-10M4 24c4 0 7-3 7-7s-3-5-5-3 0 5 2 4M14 4c0 4 3 7 7 7s5-3 3-5-5 0-4 2" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><circle cx="4" cy="36" r="1.3" fill="currentColor"/></svg>
-      <svg class="env-bow" viewBox="0 0 120 200" aria-hidden="true">
-        <path d="M44 -70 C48 -30, 45 6, 46 36 L56 36 C56 6, 58 -30, 54 -70 Z" fill="url(#rbG)" stroke="#9a7330" stroke-width=".5"/>
-        <path d="M46 44 C36 80, 22 122, 6 186 L26 180 C40 126, 52 84, 58 48 Z" fill="url(#rbG)" stroke="#9a7330" stroke-width=".5"/>
-        <path d="M31 118 L26 180 L16 162 Z" fill="#a8762a" opacity=".35"/>
-        <path d="M52 46 C66 86, 82 132, 100 196 L118 184 C98 130, 78 84, 62 42 Z" fill="url(#rbG)" stroke="#9a7330" stroke-width=".5"/>
-        <path d="M50 40 C24 -4, -14 6, 2 38 C12 58, 36 54, 50 40 Z" fill="url(#rbG)" stroke="#9a7330" stroke-width=".6"/>
-        <path d="M50 40 C30 14, 8 18, 12 34 C16 46, 34 46, 50 40 Z" fill="#a8762a" opacity=".3"/>
-        <path d="M50 40 C76 -4, 124 6, 110 38 C100 58, 66 54, 50 40 Z" fill="url(#rbG)" stroke="#9a7330" stroke-width=".6"/>
-        <path d="M50 40 C70 14, 98 18, 100 34 C100 46, 70 46, 50 40 Z" fill="#a8762a" opacity=".3"/>
-        <path d="M8 30 C16 16, 34 18, 44 34 M104 30 C96 14, 74 16, 58 34" fill="none" stroke="#fff3cf" stroke-width="1.2" opacity=".7"/>
-        <ellipse cx="50" cy="41" rx="9" ry="10" fill="url(#rbG)" stroke="#9a7330" stroke-width=".6"/>
-      </svg>
+      <img class="env-bow" src="assets/bow.webp" alt="" width="332" height="422">
       <span class="env-label"><span class="env-to">Kính gửi:</span><span class="env-guest" id="envGuest">Quý đồng nghiệp</span></span>
       <span class="env-flap">
         <svg viewBox="0 0 150 58" preserveAspectRatio="none" aria-hidden="true">
@@ -379,6 +375,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
   <div class="gold-glow" aria-hidden="true"><i style="left:41%;top:19%;width:90px;height:123px;animation-delay:-0s"></i><i style="left:9%;top:68%;width:52px;height:86px;animation-delay:-9s"></i><i style="left:7%;top:64%;width:67px;height:44px;animation-delay:-1s"></i><i style="left:55%;top:53%;width:48px;height:70px;animation-delay:-1s"></i><i style="left:70%;top:54%;width:47px;height:112px;animation-delay:-1s"></i><i style="left:28%;top:80%;width:120px;height:114px;animation-delay:-0s"></i><i style="left:73%;top:74%;width:90px;height:46px;animation-delay:-3s"></i><i style="left:5%;top:71%;width:57px;height:77px;animation-delay:-6s"></i><i style="left:18%;top:69%;width:55px;height:113px;animation-delay:-4s"></i><i style="left:71%;top:87%;width:63px;height:53px;animation-delay:-9s"></i><i style="left:73%;top:81%;width:64px;height:87px;animation-delay:-1s"></i><i style="left:70%;top:91%;width:48px;height:112px;animation-delay:-0s"></i></div><svg class="deco tl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco tr" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco bl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco br" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg>
   <header class="hero">
     <div class="scene" id="scene">
+      <svg class="flourish f1" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 180C20 120 60 90 100 90s70-30 70-60c0-20-16-30-30-26s-18 22-6 28 20-6 14-14"/><path d="M60 150c0-30 20-44 44-44s40 16 36 36-26 24-34 12 4-22 14-14"/><path d="M100 90c-10-24-34-30-50-18s-10 34 8 34 20-18 8-24"/><path d="M150 60c16 4 30 18 30 38"/><path d="M40 120c-16-6-26-20-24-36"/></g><g fill="currentColor"><circle cx="180" cy="100" r="2.4"/><circle cx="16" cy="84" r="2.4"/></g></svg><svg class="flourish f2" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 180C20 120 60 90 100 90s70-30 70-60c0-20-16-30-30-26s-18 22-6 28 20-6 14-14"/><path d="M60 150c0-30 20-44 44-44s40 16 36 36-26 24-34 12 4-22 14-14"/><path d="M100 90c-10-24-34-30-50-18s-10 34 8 34 20-18 8-24"/><path d="M150 60c16 4 30 18 30 38"/><path d="M40 120c-16-6-26-20-24-36"/></g><g fill="currentColor"><circle cx="180" cy="100" r="2.4"/><circle cx="16" cy="84" r="2.4"/></g></svg>
       <canvas id="bg3d" aria-hidden="true"></canvas>
       <div class="ground"></div>
       <canvas id="ecg" aria-hidden="true"></canvas>
@@ -396,8 +393,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
         <path d="M15 12c3-4 8-5 11-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M9 29h12l3-7 5 15 5-19 4 11h17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg></div>
-      <div class="year-burst" id="yearBurst" aria-label="2027"><span class="yd gold-text" style="--i:0">2</span><span class="yd gold-text" style="--i:1">0</span><span class="yd gold-text" style="--i:2">2</span><span class="yd gold-text" style="--i:3">7</span><span class="yb-heart" id="ybHeart" aria-hidden="true"><svg viewBox="0 0 64 58"><path d="M32 55C9 39 2 26 6 15 10 4 24 2 32 13 40 2 54 4 58 15 62 26 55 39 32 55Z" fill="url(#heartFill)" stroke="#f7dfa4" stroke-width="3"/></svg></span></div>
-      <button class="replay" id="replay" type="button">Xem lại</button>
+      <div class="year-burst" id="yearBurst" aria-label="2027"><span class="yd gold-text glitter" style="--i:0">2</span><span class="yd gold-text glitter" style="--i:1">0</span><span class="yd gold-text glitter" style="--i:2">2</span><span class="yd gold-text glitter" style="--i:3">7</span><span class="yb-heart" id="ybHeart" aria-hidden="true"><svg viewBox="0 0 64 58"><path d="M32 55C9 39 2 26 6 15 10 4 24 2 32 13 40 2 54 4 58 15 62 26 55 39 32 55Z" fill="url(#heartFill)" stroke="#f7dfa4" stroke-width="3"/></svg></span></div>
       <div class="game-msg" id="gameMsg" hidden><b id="gameMsgT"></b><span id="gameMsgS"></span></div>
       <button class="game-exit" id="gameExit" type="button" hidden>Thoát</button>
     </div>
@@ -406,13 +402,15 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
       <p class="kicker">Trân trọng kính mời</p>
       <p class="guest" id="guestName">Quý đồng nghiệp</p>
       <p class="kicker">tham dự đêm tiệc tổng kết năm</p>
-      <h1>Year End Party <em class="gold-text">2026</em></h1>
+      <h1>Year End Party <em class="gold-text glitter">2026</em></h1>
       <p class="theme">Chào Xuân Đinh Mùi 2027</p>
+      <span class="rule-diamond" aria-hidden="true"><i></i><b></b><i></i></span>
       <div class="when">
-        <div><b>18:00</b><span>Thứ Bảy</span></div>
-        <div class="day"><b>23</b><span>Tháng 1, 2027</span></div>
-        <div><b id="venueName">Grand Ballroom</b><span id="venueCity">Hà Nội</span></div>
+        <div><b>18:00</b><span>Thứ Hai</span></div>
+        <div class="day"><b>18</b><span>Tháng 1, 2027</span></div>
+        <div class="venue"><b id="venueName">Aquaria Restaurant</b><a id="venueCity" href="https://www.google.com/maps/search/?api=1&amp;query=Aquaria%20Restaurant%2029%20L%C3%AA%20%C4%90%E1%BB%A9c%20Th%E1%BB%8D%20T%E1%BB%AB%20Li%C3%AAm%20H%C3%A0%20N%E1%BB%99i" target="_blank" rel="noopener">29 Đ. Lê Đức Thọ, Từ Liêm, Hà Nội</a></div>
       </div>
+      <button class="replay" id="replay" type="button">Xem lại <svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg></button>
     </div>
   </header>
 
@@ -496,7 +494,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
 
 <script type="module">
 /* ===== Cấu hình ===== */
-const CONFIG = { start: "2027-01-23T18:00:00+07:00", venue: "Grand Ballroom", city: "Hà Nội", defaultGuest: "Quý đồng nghiệp" };
+const CONFIG = { start: "2027-01-18T18:00:00+07:00", venue: "Aquaria Restaurant", city: "29 Đ. Lê Đức Thọ, Từ Liêm, Hà Nội", defaultGuest: "Quý đồng nghiệp" };
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lite = matchMedia("(max-width: 820px)").matches || (navigator.hardwareConcurrency || 8) <= 4;
