@@ -184,7 +184,7 @@ body.locked { overflow: hidden; }
   box-shadow: 0 0 0 3px rgba(226,182,92,.12), 0 0 22px rgba(226,182,92,.35), inset 0 0 12px rgba(226,182,92,.15); }
 .replay svg { width: 10px; height: 12px; color: var(--gold-2); }
 .flourish { position: absolute; width: 27%; height: auto; pointer-events: none; z-index: 0; opacity: .75; filter: drop-shadow(0 0 6px rgba(247,223,164,.45)); }
-.flourish.f1 { left: 0; bottom: 14%; } .flourish.f2 { right: 0; bottom: 14%; transform: scaleX(-1); }
+.flourish.f2 { right: 0; bottom: 14%; transform: scaleX(-1); }
 .replay.on { opacity: 1; }
 .replay:hover { box-shadow: 0 0 0 3px rgba(226,182,92,.2), 0 0 30px rgba(226,182,92,.55), inset 0 0 12px rgba(226,182,92,.2); }
 .replay { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
@@ -313,6 +313,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
   #bg3d { opacity: .5; }
   .hero-text { justify-items: center; text-align: center; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .when { margin-inline: auto; }
+  .scene .replay { position: absolute; right: 12px; bottom: 12px; margin: 0; z-index: 6; padding: 7px 16px; font-size: 14px; }
   .info-row, .ar, .rsvp { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 420px) {
@@ -383,7 +384,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
   <div class="gold-glow" aria-hidden="true"><i style="left:41%;top:19%;width:90px;height:123px;animation-delay:-0s"></i><i style="left:9%;top:68%;width:52px;height:86px;animation-delay:-9s"></i><i style="left:7%;top:64%;width:67px;height:44px;animation-delay:-1s"></i><i style="left:55%;top:53%;width:48px;height:70px;animation-delay:-1s"></i><i style="left:70%;top:54%;width:47px;height:112px;animation-delay:-1s"></i><i style="left:28%;top:80%;width:120px;height:114px;animation-delay:-0s"></i><i style="left:73%;top:74%;width:90px;height:46px;animation-delay:-3s"></i><i style="left:5%;top:71%;width:57px;height:77px;animation-delay:-6s"></i><i style="left:18%;top:69%;width:55px;height:113px;animation-delay:-4s"></i><i style="left:71%;top:87%;width:63px;height:53px;animation-delay:-9s"></i><i style="left:73%;top:81%;width:64px;height:87px;animation-delay:-1s"></i><i style="left:70%;top:91%;width:48px;height:112px;animation-delay:-0s"></i></div><svg class="deco tl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco tr" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco bl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco br" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg>
   <header class="hero">
     <div class="scene" id="scene">
-      <img class="flourish f1" src="assets/flourish-line.webp" alt="" aria-hidden="true" width="561" height="777"><img class="flourish f2" src="assets/flourish-line.webp" alt="" aria-hidden="true" width="561" height="777">
+      <img class="flourish f2" src="assets/flourish-line.webp" alt="" aria-hidden="true" width="561" height="777">
       <canvas id="bg3d" aria-hidden="true"></canvas>
       <div class="ground"></div>
       <canvas id="ecg" aria-hidden="true"></canvas>
@@ -863,7 +864,7 @@ const Game = (function () {
   function reset() { y = 0; vy = 0; speed = W * .45; dist = 0; bonus = 0; obs = []; spawnIn = 1.1; hud(); }
   function start() {
     if (active) return;
-    active = true; scene.classList.add("game"); exitBtn.hidden = false; size();   // đo sau khi khung trò chơi đã hiện
+    active = true; scene.classList.add("game"); exitBtn.hidden = false; size(); try { const r = scene.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) scene.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}   // đo sau khi khung trò chơi đã hiện
     horse.style.opacity = 0; if (charState.horse) charState.horse.op = 0;
     $("caption").style.opacity = 1; reset(); state = "ready"; last = 0;
     say("Dê chạy theo nhịp tim", "Chạm màn hình hoặc nhấn Space để nhảy. Né gai điện tim và virus, ăn trái tim để cộng điểm.");
@@ -1004,6 +1005,13 @@ function loop(now) {
   if (CharGL) CharGL.render(FREEZE != null && !Game.active ? FREEZE : now / 1000);
 }
 requestAnimationFrame(loop);
+
+/* Màn hẹp: nút Xem lại nằm ngay trong khung con dê để nhấn giữ vẫn thấy trò chơi */
+{
+  const rb = $("replay"), sceneEl = $("scene"), textEl = document.querySelector(".hero-text"), mq = matchMedia("(max-width: 1023px)");
+  const place = () => { if (mq.matches) { if (rb.parentElement !== sceneEl) sceneEl.appendChild(rb); } else if (rb.parentElement !== textEl) textEl.appendChild(rb); };
+  place(); mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+}
 
 /* ===== Mở phong bì ===== */
 const wait = ms => new Promise(r => setTimeout(r, ms));
