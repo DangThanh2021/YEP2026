@@ -330,6 +330,14 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
   .cover-title { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cover-hint, .btn.pulse, .cover::before, .scan-line { animation: none; } }
+/* Thẻ phát nhạc YouTube (luôn hiện khi đang phát, theo quy định của YouTube) */
+.yt-card { position: fixed; left: 14px; bottom: 70px; z-index: 50; width: 240px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+  border: 1.5px solid rgba(231,199,122,.9); box-shadow: 0 6px 24px rgba(0,0,0,.45), 0 0 14px rgba(226,182,92,.3); background: #000;
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+.yt-card.show { opacity: 1; pointer-events: auto; transform: none; }
+.yt-card iframe { width: 100%; height: 100%; border: 0; display: block; }
+.yt-close { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(231,199,122,.8); background: rgba(6,26,51,.8); color: #fbf6ea; font: 600 16px/1 var(--f-body); cursor: pointer; display: grid; place-items: center; }
+@media (max-width: 420px) { .yt-card { width: 200px; } }
 /* Nút nhạc */
 .music { position: fixed; left: 14px; bottom: 14px; z-index: 50; width: 46px; height: 46px; border-radius: 50%; display: none; place-items: center; cursor: pointer;
   color: #fbf6ea; background: rgba(6,26,51,.7); border: 1.5px solid rgba(231,199,122,.9); box-shadow: 0 0 14px rgba(226,182,92,.35); -webkit-tap-highlight-color: transparent; }
@@ -394,6 +402,7 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
   <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
   <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><circle cx="6" cy="18" r="3" fill="currentColor" opacity=".55"/><circle cx="17" cy="16" r="3" fill="currentColor" opacity=".55"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button>
+<div class="yt-card" id="ytCard"><div id="ytPlayer"></div><button class="yt-close" id="ytClose" type="button" aria-label="Tắt nhạc">×</button></div>
 <div class="main" id="main">
   <div class="gold-glow" aria-hidden="true"><i style="left:41%;top:19%;width:90px;height:123px;animation-delay:-0s"></i><i style="left:9%;top:68%;width:52px;height:86px;animation-delay:-9s"></i><i style="left:7%;top:64%;width:67px;height:44px;animation-delay:-1s"></i><i style="left:55%;top:53%;width:48px;height:70px;animation-delay:-1s"></i><i style="left:70%;top:54%;width:47px;height:112px;animation-delay:-1s"></i><i style="left:28%;top:80%;width:120px;height:114px;animation-delay:-0s"></i><i style="left:73%;top:74%;width:90px;height:46px;animation-delay:-3s"></i><i style="left:5%;top:71%;width:57px;height:77px;animation-delay:-6s"></i><i style="left:18%;top:69%;width:55px;height:113px;animation-delay:-4s"></i><i style="left:71%;top:87%;width:63px;height:53px;animation-delay:-9s"></i><i style="left:73%;top:81%;width:64px;height:87px;animation-delay:-1s"></i><i style="left:70%;top:91%;width:48px;height:112px;animation-delay:-0s"></i></div><svg class="deco tl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco tr" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco bl" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg><svg class="deco br" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 98V2h96"/><path d="M8 98V8h90" stroke-width=".6"/><path d="M14 60V14h46"/><path d="M14 30h16V14M2 40h12M40 2v12"/><path d="M20 20h10v10H20z" stroke-width=".8"/></g></svg>
   <header class="hero">
@@ -601,6 +610,11 @@ const FX = (function () {
 })();
 
 /* ===== Điện tim chạy ngang sân khấu ===== */
+/* ===== Đồng hồ nhịp: nhạc đang phát thì tim đập theo nhịp bài ===== */
+const Beat = { on: false, p: 0, n: -1, strong: false, src: null,
+  update() { const r = this.src && this.src(); if (!r || !(r.b >= 0)) { this.on = false; return; }
+    this.on = true; const n = Math.floor(r.b); this.p = r.b - n; this.strong = r.strong ? r.strong(n) : n % 4 === 0;
+    const isNew = n !== this.n; this.n = n; return isNew; } };
 const ECG = (function () {
   const c = $("ecg"), x = c.getContext("2d"); let w = 0, h = 0, dpr = 1, pts = [], phase = 0, boost = 0;
   const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; pts = new Array(Math.ceil(w / 3)).fill(0); };
@@ -608,7 +622,9 @@ const ECG = (function () {
   // dạng sóng P-QRS-T theo pha 0..1
   const wave = p => p < .1 ? Math.sin(p / .1 * Math.PI) * .12 : p < .16 ? 0 : p < .19 ? -.15 : p < .23 ? 1 : p < .27 ? -.3 : p < .4 ? 0 : p < .55 ? Math.sin((p - .4) / .15 * Math.PI) * .22 : 0;
   function step() {
-    phase += 0.012; if (phase > 1) phase -= 1;
+    if (Beat.update()) boost = Math.max(boost, Beat.strong ? .6 : .22);
+    if (Beat.on) phase = (Beat.p + .21) % 1;          // đỉnh QRS rơi đúng phách
+    else { phase += 0.012; if (phase > 1) phase -= 1; }
     boost *= .96;
     pts.push(wave(phase) * (1 + boost)); pts.shift();
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
@@ -618,7 +634,7 @@ const ECG = (function () {
     const lx = (pts.length - 1) * 3, ly = h * .6 - pts[pts.length - 1] * h * .5;
     x.fillStyle = "#c9fff9"; x.shadowColor = "#4fe3d6"; x.shadowBlur = 12; x.beginPath(); x.arc(lx, ly, 3, 0, 7); x.fill(); x.shadowBlur = 0;
   }
-  return { step, kick: v => { boost = Math.max(boost, v); phase = .15; } };
+  return { step, kick: v => { boost = Math.max(boost, v); if (!Beat.on) phase = .15; } };
 })();
 
 /* ===== Nền 3D: chuỗi ADN xoay + dấu chữ thập y tế bay ===== */
@@ -830,7 +846,7 @@ const Scene = (function () {
       oy = goatY + (topY - goatY) * easeOut(k);
     }
     // nhịp tim "thình thịch": hai nhịp gần nhau mỗi 0,9 giây
-    const bp = (T % .9) / .9, beat = Math.exp(-Math.pow((bp - .06) / .045, 2)) * .17 + Math.exp(-Math.pow((bp - .24) / .055, 2)) * .1;
+    const bp = Beat.on ? Beat.p : (T % .9) / .9, beat = Math.exp(-Math.pow((bp - .06) / .045, 2)) * .17 + Math.exp(-Math.pow((bp - .24) / .055, 2)) * .1;
     orb.style.transform = `translate(calc(${ox / 100 * W()}px - 50%), calc(${oy}px - 50%)) scale(${1 + beat})`;
     if (!kicked && T > 2.5) { kicked = true; ECG.kick(1.2); }
     if (!swapped && T > 3.3) { swapped = true; setCaption("2027", "Đinh Mùi"); }
@@ -1028,7 +1044,7 @@ requestAnimationFrame(loop);
 }
 
 /* ===== Nhạc mừng năm mới: Auld Lang Syne (dân ca Scotland, phạm vi công cộng), tổng hợp bằng Web Audio ===== */
-const Music = (() => {
+const Synth = (() => {
   // bậc âm trong F trưởng -> MIDI
   const D = { "5,": 60, "6,": 62, "1": 65, "2": 67, "3": 69, "5": 72, "6": 74, "1'": 77 };
   const verse = [["1",1.5],["1",.5],["1",1],["3",1], ["2",1.5],["1",.5],["2",1],["3",1], ["1",1.5],["1",.5],["3",1],["5",1], ["6",3],["6",1],
@@ -1041,7 +1057,7 @@ const Music = (() => {
   const F = [41,[53,57,60]], C = [36,[48,55,58]], Bb = [46,[50,53,58]], Dm = [38,[50,53,57]];
   const bars = [F,C,F,Bb, F,C,Dm,F];
   const bpm = 84, beat = 60 / bpm;
-  let ctx, out, wet, timer, pos = 0, next = 0, beatCount = 0, on = false, wantOn = true;
+  let ctx, out, wet, timer, pos = 0, next = 0, beatCount = 0, on = false;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1076,28 +1092,76 @@ const Music = (() => {
       if (pos >= song.length) { pos = 0; beatCount = 0; }
     }
   }
-  function start() {
+  let t0 = 0;
+  function synthStart() {
     if (!ctx) build();
     if (ctx.state === "suspended") ctx.resume();
     if (on) return; on = true;
-    next = ctx.currentTime + .15; pos = 0; beatCount = 0;
+    next = t0 = ctx.currentTime + .15; pos = 0; beatCount = 0;
     out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(.9, ctx.currentTime, .4);
-    schedule(); timer = setInterval(schedule, 100); ui();
+    schedule(); timer = setInterval(schedule, 100);
+    const loopBeats = song.reduce((s, x) => s + x[1], 0);
+    Beat.src = () => on ? { b: (ctx.currentTime - t0) / beat, strong: n => { const k = n % loopBeats; return k >= 1 && (k - 1) % 4 === 0; } } : null;
+  }
+  function synthStop() {
+    if (!on) return; on = false; clearInterval(timer);
+    out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0, ctx.currentTime, .15);
+  }
+  document.addEventListener("visibilitychange", () => { if (!ctx) return; document.hidden ? ctx.suspend() : (on && ctx.resume()); });
+  addEventListener("pointerdown", () => { if (on && ctx && ctx.state === "suspended") ctx.resume(); }, { passive: true });
+  return { start: synthStart, stop: synthStop, get on() { return on; } };
+})();
+
+/* ===== ABBA - Happy New Year: trình phát YouTube chính thức (AbbaVEVO), nhúng theo cách YouTube cho phép =====
+   Không tải file nhạc về. Nếu YouTube không phát được (bị chặn, lỗi nhúng, mạng chậm) thì dùng Auld Lang Syne ở trên. */
+const Music = (() => {
+  const VIDEO = "3Uo0JAUWijM";
+  const BPM = 66.5, FIRST_BEAT = 0;     // nhịp bài khoảng 66–67/phút; FIRST_BEAT = giây của phách đầu trong video
+  const card = $("ytCard"), btn = $("musicBtn");
+  let player = null, ready = false, failed = false, playing = false, mode = null, wantOn = true;
+  let ct = 0, ctAt = 0, lastError = null; // thời điểm video lấy mẫu gần nhất
+  window.__music = () => ({ mode, ready, failed, playing, lastError, beat: Beat.on, beatN: Beat.n, state: player && player.getPlayerState ? player.getPlayerState() : null });
+  function ui() {
+    const on = mode === "yt" ? playing : Synth.on;
+    btn.classList.add("show"); btn.setAttribute("aria-pressed", on);
+    const label = on ? "Tắt nhạc" : "Bật nhạc"; btn.setAttribute("aria-label", label); btn.title = label;
+  }
+  function useSynth() { mode = "synth"; card.classList.remove("show"); Synth.start(); ui(); }
+  function start() {
+    if (ready && !failed) { mode = "yt"; Synth.stop(); card.classList.add("show"); try { player.playVideo(); } catch (e) { failed = true; useSynth(); } ui(); }
+    else useSynth();
   }
   function stop() {
-    if (!on) return; on = false; clearInterval(timer);
-    out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0, ctx.currentTime, .15); ui();
+    if (mode === "yt" && player) { try { player.pauseVideo(); } catch (e) {} card.classList.remove("show"); }
+    Synth.stop(); playing = false; ui();
   }
-  function ui() {
-    const b = $("musicBtn"); b.classList.add("show"); b.setAttribute("aria-pressed", on);
-    const label = on ? "Tắt nhạc" : "Bật nhạc"; b.setAttribute("aria-label", label); b.title = label;
+  btn.addEventListener("click", () => { const on = mode === "yt" ? playing : Synth.on; wantOn = !on; wantOn ? start() : stop(); });
+  $("ytClose").addEventListener("click", () => { wantOn = false; stop(); });
+  // nhịp theo thời gian thật của video (lấy mẫu 4 lần/giây, nội suy giữa các lần)
+  setInterval(() => { if (player && playing) { try { ct = player.getCurrentTime(); ctAt = performance.now(); } catch (e) {} } }, 250);
+  const ytBeat = () => { if (mode !== "yt" || !playing) return null; const t = ct + (performance.now() - ctAt) / 1000; return { b: (t - FIRST_BEAT) * BPM / 60 }; };
+  function fail() {
+    if (failed) return; failed = true;
+    if (mode === "yt") { card.classList.remove("show"); playing = false; if (wantOn) useSynth(); }
   }
-  $("musicBtn").addEventListener("click", () => { wantOn = !on; wantOn ? start() : stop(); });
-  document.addEventListener("visibilitychange", () => { if (!ctx) return; document.hidden ? ctx.suspend() : (on && ctx.resume()); });
-  // trình duyệt chặn âm thanh khi chưa có thao tác: thử lại ở lần chạm đầu
-  const kick = () => { if (on && ctx && ctx.state === "suspended") ctx.resume(); };
-  addEventListener("pointerdown", kick, { passive: true });
-  return { start: () => { if (wantOn) start(); else ui(); }, pause: stop, get on() { return on; } };
+  window.onYouTubeIframeAPIReady = () => {
+    try {
+      player = new YT.Player("ytPlayer", { videoId: VIDEO,
+        playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: VIDEO, controls: 1 },
+        events: {
+          onReady: () => { ready = true; },
+          onError: e => { lastError = e.data; fail(); },
+          onStateChange: e => {
+            playing = e.data === 1;
+            if (playing) { ct = player.getCurrentTime(); ctAt = performance.now(); Beat.src = () => ytBeat() || null; }
+            ui();
+          } } });
+    } catch (e) { fail(); }
+  };
+  const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; tag.async = true; tag.onerror = fail;
+  document.head.appendChild(tag);
+  setTimeout(() => { if (!ready) fail(); }, 10000);
+  return { start: () => { if (wantOn) start(); else ui(); }, pause: stop };
 })();
 
 /* ===== Mở phong bì ===== */
@@ -1317,7 +1381,7 @@ if (window.claude && window.claude.use) window.claude.use("permissions").then(p 
         if (T < 2.4) hpos = mouth;
         else if (T < 3.2) { const k = ease(seg(T, 2.4, 3.2)); hpos = [mouth[0] + (top[0] - mouth[0]) * k, mouth[1] + (top[1] - mouth[1]) * k + Math.sin(k * Math.PI) * .12]; }
         else hpos = top;
-        const b = (T % .9) / .9, beat = Math.exp(-Math.pow((b - .06) / .045, 2)) * .22 + Math.exp(-Math.pow((b - .24) / .055, 2)) * .13;
+        const b = Beat.on ? Beat.p : (T % .9) / .9, beat = Math.exp(-Math.pow((b - .06) / .045, 2)) * .22 + Math.exp(-Math.pow((b - .24) / .055, 2)) * .13;
         heart.position.set(hpos[0], hpos[1] + (T > 3.2 ? Math.sin(T * 1.6) * .008 : 0), .02); heart.visible = heartGlow.visible = T > 1.15;
         heart.scale.setScalar(.075 * (1 + beat)); heartGlow.position.copy(heart.position); heartGlow.scale.setScalar(.2 * (1 + beat * 1.5)); heartGlow.material.opacity = .55;
         if (!landed && T > 3.2) { landed = true; tilt.localToWorld(tmp.set(top[0], top[1], 0)); A.worldToLocal(tmp); if (Number.isFinite(tmp.x)) burst(tmp.clone(), 60, .45); }
