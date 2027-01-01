@@ -1066,6 +1066,9 @@ if (window.claude && window.claude.use) window.claude.use("permissions").then(p 
       const stand = add(new THREE.Group()); stand.position.set(470 / 1748 - .5, (620 - 1085) / 1748, 0);
       const glowPool = add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xf7dfa4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })), stand);
       glowPool.position.z = .003;
+      const veilTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, "rgba(22,60,120,.96)"); g.addColorStop(.6, "rgba(20,56,112,.85)"); g.addColorStop(1, "rgba(20,56,112,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+      const veil = add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: veilTex, transparent: true, opacity: 0, depthWrite: false })));
+      veil.position.set(470 / 1748 - .5, (620 - 660) / 1748, .0015); veil.scale.set(.58, .66, 1);
       const flash = add(sprite(glowTex, 0xfff3d0)); flash.position.set(470 / 1748 - .5, (620 - 800) / 1748, .05); flash.visible = false;
 
       // ③ dê và ngựa đứng trên thiệp, cử động chân bằng shader dùng chung với trang
@@ -1085,6 +1088,22 @@ if (window.claude && window.claude.use) window.claude.use("permissions").then(p 
       const setRig = (m, o) => { const u = m.material.uniforms; if (!u) { if (o.op !== undefined) m.material.opacity = o.op; return; } for (const k in o) { const key = { t: "uT", walk: "uWalk", speed: "uSpeed", amp: "uAmp", op: "uOpacity" }[k]; if (key) u[key].value = o[k]; } u.uIdle.value = 1 - u.uWalk.value; };
       const GW = .4, goat = add(actor(goatTex, RIGS.goat, GW), tilt), GH = GW * goat.userData.aspect;
       const HWd = .36, horse = add(actor(horseTex, RIGS.horse, HWd), tilt), HHt = HWd * horse.userData.aspect; horse.position.z = -.03;
+      // dê 3D (mô hình GLB); tải xong thì thay dê ảnh phẳng, lỗi thì giữ dê ảnh phẳng
+      mind.scene.add(new THREE.HemisphereLight(0xffffff, 0x3a5580, 2.2));
+      const sun = new THREE.DirectionalLight(0xfff2d6, 1.8); sun.position.set(.4, -.6, 1.4); A.add(sun);
+      let goat3d = null, goatYaw = 0;
+      (async () => {
+        try {
+          const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+          const g = await new GLTFLoader().loadAsync("assets/de-3d.glb"), m = g.scene;
+          const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = GH * 1.22 / sz.y;
+          m.scale.setScalar(k); m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+          m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; const old = o.material; o.material = new THREE.MeshBasicMaterial({ map: old.map, color: 0xffffff }); if (o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace; old.dispose(); } });
+          const inner = new THREE.Group(); inner.add(m);
+          goat3d = new THREE.Group(); goat3d.add(inner); goat3d.userData.inner = inner; goat3d.position.z = .02;
+          tilt.add(goat3d); goat.visible = false;
+        } catch (e) { console.warn("Không tải được dê 3D, dùng dê ảnh phẳng", e); }
+      })();
 
       // ④ trái tim, chữ số 2027, tim nhỏ bay lên
       const hT = heartTex(THREE);
@@ -1141,6 +1160,7 @@ if (window.claude && window.claude.use) window.claude.use("permissions").then(p 
         comet.position.copy(border[ci]); comet.material.opacity = .9;
         // ② cổng và cột sáng
         const gp = seg(T, .5, 1.1); glowPool.material.opacity = gp * (.55 + Math.sin(T * 2.4) * .12); glowPool.scale.set(.42 * (.6 + gp * .4), .2 * (.6 + gp * .4), 1);
+        veil.material.opacity = goat3d ? easeOut(seg(T, .8, 1.4)) : 0;
         const fk = seg(T, .75, 1.35); flash.visible = fk > 0 && fk < 1; flash.scale.setScalar(.15 + fk * .6); flash.material.opacity = Math.sin(fk * Math.PI) * .9;
         // ③ dê bật ra
         const gk = seg(T, .9, 1.6), pop = gk > 0 ? easeOut(gk) * (1 + Math.sin(gk * Math.PI) * .22) : 0;
@@ -1149,9 +1169,19 @@ if (window.claude && window.claude.use) window.claude.use("permissions").then(p 
         const jump = T > 3.3 && T < 3.9 ? Math.sin((T - 3.3) / .6 * Math.PI) * .05 : 0;
         goat.position.y = jump + Math.abs(Math.sin(T * 2.2)) * .004;
         setRig(goat, { t: T, walk: 0, op: 1 });
+        if (goat3d) {
+          // bật lên, thở, quay sang nhìn ngựa, xoay một vòng khi nhận tim, rồi ngó quanh
+          const inner = goat3d.userData.inner, s3 = Math.max(.001, pop);
+          goat3d.scale.setScalar(s3); goat3d.position.y = jump * 1.3 + Math.abs(Math.sin(T * 2.2)) * .005;
+          const look = T < 1.3 ? -.25 : T < 3.3 ? .85 : .2 + Math.sin(T * .8) * .45;
+          goatYaw += (look - goatYaw) * .06;
+          const spin = T > 3.3 && T < 3.95 ? ease(seg(T, 3.3, 3.95)) * Math.PI * 2 : 0;
+          inner.rotation.y = goatYaw + spin; inner.rotation.z = Math.sin(T * 1.9) * .03;
+          inner.scale.set(1, 1 + Math.sin(T * 2.6) * .018, 1);
+        }
         // ngựa: phi vào (1.2–2.4), đứng trao tim, quay đầu phi ra (3.4–4.6)
         const inK = easeOut(seg(T, 1.2, 2.4)), outK = seg(T, 3.4, 4.6), turned = T > 3.4;
-        const hx = .78 - inK * .37 + Math.pow(outK, 1.6) * .6;
+        const hx = .78 - inK * (goat3d ? .27 : .37) + Math.pow(outK, 1.6) * .6;
         horse.position.x = hx; horse.position.y = (T > 1.2 && T < 2.4) || turned ? Math.abs(Math.sin(T * 11)) * .012 : 0;
         horse.scale.x = HWd * (turned ? -1 : 1); horse.visible = T > 1.15 && outK < 1;
         horse.rotation.z = (T > 1.2 && T < 2.4) || turned ? Math.sin(T * 11) * .05 : 0;
