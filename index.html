@@ -47,7 +47,7 @@ body.locked { overflow: hidden; }
 
 /* ===== Phong bì ===== */
 .cover { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow: hidden;
-  background: radial-gradient(60% 50% at 50% 42%, #14427d 0%, #0a2549 48%, var(--night) 82%); transition: opacity .8s ease, visibility .8s; }
+  background: linear-gradient(rgba(6,26,51,.15), rgba(6,26,51,.15)), url(assets/bg-gala.webp) center / cover, var(--night); transition: opacity .8s ease, visibility .8s; }
 .cover::before { content: ""; position: absolute; inset: -10%; pointer-events: none; opacity: .7;
   background-image: radial-gradient(1.6px 1.6px at 12% 22%, #f7dfa4, transparent), radial-gradient(1.2px 1.2px at 78% 14%, #fff, transparent), radial-gradient(1.8px 1.8px at 64% 78%, #f7dfa4, transparent),
     radial-gradient(1.2px 1.2px at 30% 70%, #9ccaff, transparent), radial-gradient(1.4px 1.4px at 88% 52%, #f7dfa4, transparent), radial-gradient(1px 1px at 46% 36%, #fff, transparent),
@@ -135,6 +135,7 @@ body.locked { overflow: hidden; }
 .main { opacity: 0; transition: opacity .9s ease .1s; }
 .main.on { opacity: 1; }
 .gold-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.gold-glow::before { content: ""; position: absolute; inset: 0; background: url(assets/bg-gala.webp) center / cover; opacity: .45; }
 .gold-glow i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(247,223,164,.35), rgba(226,182,92,.08) 55%, transparent 70%); animation: bokeh 14s ease-in-out infinite alternate; }
 @keyframes bokeh { to { transform: translate(18px, -26px) scale(1.12); opacity: .6; } }
 .deco { position: fixed; width: clamp(60px, 9vw, 150px); height: clamp(60px, 9vw, 150px); z-index: -1; pointer-events: none; color: rgba(226,182,92,.7); }
@@ -311,10 +312,6 @@ footer { padding-block: 28px 40px; border-top: 1px solid rgba(156,202,255,.1); c
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <div class="cover" id="cover">
-  <svg class="cover-sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="none" stroke="#f7dfa4" stroke-width=".8" opacity=".45"><path d="M1180 80 L1240 110 L1300 96 L1330 150 L1290 190"/><path d="M60 600 L110 560 L170 590 L150 650 L210 690"/><path d="M260 230 L320 200 L360 250"/></g>
-    <g fill="#f7dfa4"><path d="M120 131Q120 140 129 140Q120 140 120 149Q120 140 111 140Q120 140 120 131Z" opacity="0.9"/><path d="M300 84Q300 90 306 90Q300 90 300 96Q300 90 294 90Q300 90 300 84Z" opacity="0.7"/><path d="M1240 102Q1240 110 1248 110Q1240 110 1240 118Q1240 110 1232 110Q1240 110 1240 102Z" opacity="0.85"/><path d="M1400 370Q1400 380 1410 380Q1400 380 1400 390Q1400 380 1390 380Q1400 380 1400 370Z" opacity="0.9"/><path d="M90 513Q90 520 97 520Q90 520 90 527Q90 520 83 520Q90 520 90 513Z" opacity="0.8"/><path d="M1320 614Q1320 620 1326 620Q1320 620 1320 626Q1320 620 1314 620Q1320 620 1320 614Z" opacity="0.7"/><path d="M230 752Q230 760 238 760Q230 760 230 768Q230 760 222 760Q230 760 230 752Z" opacity="0.8"/><path d="M1180 781Q1180 790 1189 790Q1180 790 1180 799Q1180 790 1171 790Q1180 790 1180 781Z" opacity="0.9"/><path d="M680 55Q680 60 685 60Q680 60 680 65Q680 60 675 60Q680 60 680 55Z" opacity="0.6"/><path d="M960 834Q960 840 966 840Q960 840 960 846Q960 840 954 840Q960 840 960 834Z" opacity="0.7"/><circle cx="1180" cy="80" r="2"/><circle cx="1240" cy="110" r="1.6"/><circle cx="1300" cy="96" r="2"/><circle cx="1330" cy="150" r="1.6"/><circle cx="1290" cy="190" r="2"/><circle cx="60" cy="600" r="2"/><circle cx="110" cy="560" r="1.6"/><circle cx="170" cy="590" r="2"/><circle cx="150" cy="650" r="1.6"/><circle cx="210" cy="690" r="2"/><circle cx="260" cy="230" r="1.6"/><circle cx="320" cy="200" r="2"/><circle cx="360" cy="250" r="1.6"/></g>
-  </svg>
   <div class="cover-inner">
     <p class="cover-brand">Govita Solution</p>
     <p class="cover-title">Thiệp mời Year End Party</p>
