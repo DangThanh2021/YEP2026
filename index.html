@@ -59,7 +59,7 @@ body.locked { overflow: hidden; }
 .cover-title { transition: opacity .4s; }
 .cover.s2 .cover-brand, .cover.s2 .cover-title { opacity: 0; }
 .cover-title { margin: 0; font-family: var(--f-display); font-weight: 500; font-style: italic; font-size: clamp(22px, 4vw, 30px); color: var(--ice); text-align: center; }
-.env { position: relative; width: min(86vw, 580px, calc((100svh - 230px) * 1.5)); aspect-ratio: 1.5; padding: 0; border: 0; background: none; cursor: pointer;
+.env { position: relative; width: min(86vw, 580px, max(150px, calc((100svh - 230px) * 1.5))); aspect-ratio: 1.5; padding: 0; border: 0; background: none; cursor: pointer;
   perspective: 1800px; container-type: inline-size; filter: drop-shadow(0 28px 36px rgba(0,0,0,.5)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .env:hover { transform: translateY(-4px); }
 .env > * { position: absolute; display: block; }
@@ -106,6 +106,13 @@ body.locked { overflow: hidden; }
 .cover.s4 .env-card { transform: translateY(-6%) scale(1.12) rotate(0deg); box-shadow: 0 22px 50px rgba(0,0,0,.45); transition: transform .95s cubic-bezier(.3,1.15,.4,1), box-shadow .95s; }
 .cover.s4 .env-label { opacity: 0; transition: opacity .4s; }
 .cover.s1 .cover-hint { opacity: 0; animation: none; }
+@media (max-height: 300px) {
+  .cover-brand, .cover-title { display: none; }
+  .cover-inner { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .env { width: min(86vw, 580px, max(150px, calc((100svh - 60px) * 1.5))); }
+  .cover-hint { font-size: 12px; }
+}
+@media (max-height: 170px) { .cover-hint { display: none; } .env { width: min(86vw, max(120px, calc((100svh - 16px) * 1.5))); } }
 
 /* ===== Hero: sân khấu + lời mời ===== */
 .main { opacity: 0; transition: opacity .9s ease .1s; }
